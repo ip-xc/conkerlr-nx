@@ -1,0 +1,381 @@
+# Recompiler input for default.xbe, written by xbe_symbols
+
+[xbe]
+path = "assets/default.xbe"
+title = 0x4D530051
+entry = 0x42F0E9
+xdk = 5849
+out = "generated/game"
+partitions = 128
+code_sections = [".text", "D3DX", "XNET", "XONLINE", "DSOUND", "XMV", "WMADEC", "XGRPH", "D3D", "PAGELK", "XACTENG", "EFFECT_U", "EFFECT_C", "EFFECTS_", "XPP"]
+
+# extra entry points
+[functions]
+
+# functions the host replaces or calls by name, 0 where the image has none
+[symbols]
+_CIacos                                              = 0x470F54
+_CIasin                                              = 0x471A18
+accept                                               = 0
+bind                                                 = 0x48D750
+BinkDoFrame                                          = 0
+BinkGetSummary                                       = 0
+BinkNextFrame                                        = 0
+BinkWait                                             = 0
+CDevice_KickOff                                      = 0x53C450
+CDirectSoundStream_AddRef                            = 0x4C42FC
+CDirectSoundStream_Discontinuity                     = 0x4C43F8
+CDirectSoundStream_Flush                             = 0x4C4445
+CDirectSoundStream_FlushEx                           = 0x4C45A9
+CDirectSoundStream_GetInfo                           = 0x4C4391
+CDirectSoundStream_GetStatus                         = 0x4C4490
+CDirectSoundStream_Pause                             = 0x4C4558
+CDirectSoundStream_Process                           = 0x4C44E1
+CDirectSoundStream_Release                           = 0x4C4343
+CDirectSoundStream_SetFilter                         = 0x4C4DAD
+CDirectSoundStream_SetFormat                         = 0x4C5FDA
+CDirectSoundStream_SetFrequency                      = 0
+CDirectSoundStream_SetHeadroom                       = 0x4C4DFF
+CDirectSoundStream_SetI3DL2Source                    = 0
+CDirectSoundStream_SetMaxDistance                    = 0
+CDirectSoundStream_SetMinDistance                    = 0
+CDirectSoundStream_SetMixBins                        = 0x4C5959
+CDirectSoundStream_SetMixBinVolumes                  = 0x4C4E51
+CDirectSoundStream_SetPosition                       = 0
+CDirectSoundStream_SetVelocity                       = 0
+CDirectSoundStream_SetVolume                         = 0x4C4CB7
+closesocket                                          = 0x48D720
+connect                                              = 0x48D75B
+crt_acos                                             = 0x470F71
+crt_asin                                             = 0x471A35
+crt_atan                                             = 0
+crt_cos                                              = 0
+crt_log                                              = 0
+crt_log10                                            = 0
+crt_pow                                              = 0x4716D8
+crt_sin                                              = 0
+crt_sqrt                                             = 0
+crt_tan                                              = 0
+D3D_BlockOnResource                                  = 0
+D3D_BlockOnTime                                      = 0x53C190
+D3D_InitDefaultState                                 = 0x53E3F0  # by hand: called by the device init at 0x53EE22; identity transforms, the render state table 0x5464DC, 4 texture stages, FVF; no arguments
+D3D_InternalAddRef                                   = 0
+D3D_InternalRelease                                  = 0x53B7D0
+D3D_KickOffAndWaitForIdle                            = 0
+D3D_MakeRequestedSpace                               = 0x53C300
+D3D_SetFence                                         = 0x53BEA0
+D3DDevice_Begin                                      = 0
+D3DDevice_BeginPush                                  = 0
+D3DDevice_BlockOnFence                               = 0
+D3DDevice_BlockUntilVerticalBlank                    = 0
+D3DDevice_Clear                                      = 0x53B9F0
+D3DDevice_CopyRects                                  = 0x539230
+D3DDevice_CreatePixelShader                          = 0
+D3DDevice_CreateVertexShader                         = 0x5366A0
+D3DDevice_DeletePixelShader                          = 0
+D3DDevice_DeleteVertexShader                         = 0x5367F0  # by hand: handle in eax; drops a reference and gives the object to the title's heap, which does not know the host's
+D3DDevice_DrawIndexedVertices                        = 0x53AA00
+D3DDevice_DrawVertices                               = 0x53A930
+D3DDevice_DrawVerticesUP                             = 0x53A600  # by hand: stdcall (prim, count, data, stride), 0x417FC, ret 0x10; 69 callers
+D3DDevice_EnableOverlay                              = 0
+D3DDevice_End                                        = 0x53AD40  # by hand: pushes 0x417FC 0 and clears 0x1800 in CDevice_Flags; plain ret
+D3DDevice_EndPush                                    = 0
+D3DDevice_FlushVertexCache                           = 0
+D3DDevice_GetBackBuffer2                             = 0
+D3DDevice_GetDepthStencilSurface2                    = 0
+D3DDevice_GetRenderTarget2                           = 0
+D3DDevice_GetVertexShaderFunction                    = 0x536CE0
+D3DDevice_InsertFence                                = 0
+D3DDevice_IsFencePending                             = 0
+D3DDevice_LightEnable                                = 0
+D3DDevice_LoadVertexShader                           = 0
+D3DDevice_MakeSpace                                  = 0
+D3DDevice_PersistDisplay                             = 0x53A0E0
+D3DDevice_Release                                    = 0
+D3DDevice_SelectVertexShader                         = 0x536210
+D3DDevice_SetFlickerFilter                           = 0
+D3DDevice_SetGammaRamp                               = 0
+D3DDevice_SetIndices                                 = 0x539B40
+D3DDevice_SetLight                                   = 0
+D3DDevice_SetMaterial                                = 0
+D3DDevice_SetPalette                                 = 0
+D3DDevice_SetPixelShader                             = 0x538690
+D3DDevice_SetPixelShaderConstant                     = 0x5388A0
+D3DDevice_SetRenderState_BackFillMode                = 0
+D3DDevice_SetRenderState_CullMode                    = 0x537070
+D3DDevice_SetRenderState_DoNotCullUncompressed       = 0
+D3DDevice_SetRenderState_Dxt1NoiseEnable             = 0x537440
+D3DDevice_SetRenderState_EdgeAntiAlias               = 0
+D3DDevice_SetRenderState_FillMode                    = 0
+D3DDevice_SetRenderState_FogColor                    = 0x537010
+D3DDevice_SetRenderState_FrontFace                   = 0
+D3DDevice_SetRenderState_LineWidth                   = 0x5373D0
+D3DDevice_SetRenderState_LogicOp                     = 0
+D3DDevice_SetRenderState_MultiSampleAntiAlias        = 0
+D3DDevice_SetRenderState_MultiSampleMask             = 0
+D3DDevice_SetRenderState_MultiSampleMode             = 0
+D3DDevice_SetRenderState_MultiSampleRenderTargetMode = 0
+D3DDevice_SetRenderState_NormalizeNormals            = 0
+D3DDevice_SetRenderState_OcclusionCullEnable         = 0
+D3DDevice_SetRenderState_PSTextureModes              = 0x537960
+D3DDevice_SetRenderState_RopZCmpAlwaysRead           = 0
+D3DDevice_SetRenderState_RopZRead                    = 0
+D3DDevice_SetRenderState_SampleAlpha                 = 0
+D3DDevice_SetRenderState_ShadowFunc                  = 0
+D3DDevice_SetRenderState_Simple                      = 0
+D3DDevice_SetRenderState_StencilCullEnable           = 0
+D3DDevice_SetRenderState_StencilEnable               = 0x537230
+D3DDevice_SetRenderState_StencilFail                 = 0x5372E0
+D3DDevice_SetRenderState_TextureFactor               = 0
+D3DDevice_SetRenderState_TwoSidedLighting            = 0
+D3DDevice_SetRenderState_VertexBlend                 = 0
+D3DDevice_SetRenderState_YuvEnable                   = 0
+D3DDevice_SetRenderState_ZEnable                     = 0x537190
+D3DDevice_SetRenderStateNotInline                    = 0
+D3DDevice_SetRenderTarget                            = 0x538E00
+D3DDevice_SetScissors                                = 0x539D70
+D3DDevice_SetScreenSpaceOffset                       = 0
+D3DDevice_SetShaderConstantMode                      = 0x5362D0
+D3DDevice_SetSoftDisplayFilter                       = 0
+D3DDevice_SetStreamSource                            = 0x535F00
+D3DDevice_SetTexture                                 = 0x539960
+D3DDevice_SetTextureStageStateNotInline              = 0
+D3DDevice_SetTextureState_BorderColor                = 0x537B40  # by hand: stage eax, value ebx
+D3DDevice_SetTextureState_BumpEnv                    = 0x537AD0  # by hand: stage eax, (type, value) on the stack, ret 8
+D3DDevice_SetTextureState_ColorKeyColor              = 0x537B90  # by hand: stage eax, value ebx
+D3DDevice_SetTextureState_TexCoordIndex              = 0x5379C0
+D3DDevice_SetTile                                    = 0
+D3DDevice_SetTransform                               = 0x539600
+D3DDevice_SetVertexShader                            = 0x536930
+D3DDevice_SetVertexShaderConstant1                   = 0
+D3DDevice_SetVertexShaderConstant1Fast               = 0
+D3DDevice_SetVertexShaderConstant4                   = 0
+D3DDevice_SetVertexShaderConstantNotInlineFast       = 0x536C00
+D3DDevice_SetViewport                                = 0x539710
+D3DDevice_Swap                                       = 0x53D700
+D3DDevice_SwitchTexture                              = 0x539B10  # by hand: fastcall (method, data, format), same code as Fable 0x84F4F0; called at 0x408A2B
+D3DResource_BlockUntilNotBusy                        = 0
+D3DResource_IsBusy                                   = 0x53B940
+Direct3D_CreateDevice                                = 0x53D8B0
+DirectSoundCreate                                    = 0x4C69A3
+DirectSoundCreateBuffer                              = 0
+DirectSoundCreateStream                              = 0x4C69EA
+DirectSoundDoWork                                    = 0x4C5248
+DirectSoundUseFullHRTF                               = 0  # by hand: 0x4C3976 only fills the 3D function table 0x4E1D1C that 0x4C606D calls through; it has to run
+DirectSoundUseLightHRTF                              = 0
+getsockname                                          = 0
+getsockopt                                           = 0
+IDirectSound_CommitDeferredSettings                  = 0x4C652D
+IDirectSound_CommitEffectData                        = 0
+IDirectSound_CreateSoundBuffer                       = 0x4C6795
+IDirectSound_DownloadEffectsImage                    = 0x4C4F97
+IDirectSound_EnableHeadphones                        = 0
+IDirectSound_GetEffectData                           = 0
+IDirectSound_GetOutputLevels                         = 0
+IDirectSound_GetSpeakerConfig                        = 0
+IDirectSound_Release                                 = 0x4C394A
+IDirectSound_SetDistanceFactor                       = 0
+IDirectSound_SetDopplerFactor                        = 0
+IDirectSound_SetEffectData                           = 0x4C4FBE
+IDirectSound_SetI3DL2Listener                        = 0x4C67DD
+IDirectSound_SetMixBinHeadroom                       = 0x4C4FE8
+IDirectSound_SetOrientation                          = 0
+IDirectSound_SetPosition                             = 0
+IDirectSound_SetRolloffFactor                        = 0
+IDirectSound_SetVelocity                             = 0
+IDirectSound_SynchPlayback                           = 0x4C5008
+IDirectSoundBuffer_GetCurrentPosition                = 0
+IDirectSoundBuffer_GetStatus                         = 0x4C5164
+IDirectSoundBuffer_Lock                              = 0
+IDirectSoundBuffer_Play                              = 0x4C50E4
+IDirectSoundBuffer_Release                           = 0x4C3960
+IDirectSoundBuffer_SetAllParameters                  = 0
+IDirectSoundBuffer_SetBufferData                     = 0x4C6048
+IDirectSoundBuffer_SetCurrentPosition                = 0x4C5180
+IDirectSoundBuffer_SetFilter                         = 0x4C5090
+IDirectSoundBuffer_SetFormat                         = 0x4C602C
+IDirectSoundBuffer_SetFrequency                      = 0
+IDirectSoundBuffer_SetHeadroom                       = 0x4C50AC
+IDirectSoundBuffer_SetI3DL2Source                    = 0
+IDirectSoundBuffer_SetLoopRegion                     = 0x4C5144
+IDirectSoundBuffer_SetMaxDistance                    = 0
+IDirectSoundBuffer_SetMinDistance                    = 0
+IDirectSoundBuffer_SetMixBins                        = 0x4C59C7
+IDirectSoundBuffer_SetMixBinVolumes                  = 0x4C50C8
+IDirectSoundBuffer_SetOutputBuffer                   = 0x4C59AB
+IDirectSoundBuffer_SetPlayRegion                     = 0x4C59E3
+IDirectSoundBuffer_SetPosition                       = 0
+IDirectSoundBuffer_SetRolloffCurve                   = 0
+IDirectSoundBuffer_SetVelocity                       = 0
+IDirectSoundBuffer_SetVolume                         = 0x4C5020
+IDirectSoundBuffer_Stop                              = 0x4C5108
+IDirectSoundBuffer_StopEx                            = 0x4C5120
+IDirectSoundBuffer_Unlock                            = 0
+IDirectSoundStream_SetEG                             = 0x4C51FF
+ioctlsocket                                          = 0x48D736
+listen                                               = 0
+Lock2DSurface                                        = 0
+recv                                                 = 0
+recvfrom                                             = 0
+select                                               = 0x48D766
+send                                                 = 0
+sendto                                               = 0
+setsockopt                                           = 0x48D741
+shutdown                                             = 0x48D72B
+socket                                               = 0x48D715
+WSACancelOverlappedIO                                = 0x48D784
+WSAGetLastError                                      = 0x49ACC8
+WSAGetOverlappedResult                               = 0x48D775
+WSARecv                                              = 0x48D78F
+WSARecvFrom                                          = 0x48D79E
+WSASend                                              = 0x48D7AD
+WSASendTo                                            = 0x48D7BC
+WSAStartup                                           = 0x48DAE6
+XAudioDownloadEffectsImage                           = 0x4C5271
+XInitDevices                                         = 0x558BA7
+XInputClose                                          = 0x55BDEC
+XInputGetState                                       = 0x55BDF8
+XInputOpen                                           = 0x55BD96
+XInputSetState                                       = 0x55BE6B
+XLaunchNewImageA                                     = 0x42E3DB
+XMountUtilityDrive                                   = 0x42CEE2
+XNetCreateKey                                        = 0x48D67A
+XNetDnsLookup                                        = 0x48D6B2
+XNetDnsRelease                                       = 0x48D6C9
+XNetGetEthernetLinkStatus                            = 0x433049
+XNetGetTitleXnAddr                                   = 0x48D70A
+XNetInAddrToXnAddr                                   = 0x48D886
+XNetRandom                                           = 0x48D66F
+XNetRegisterKey                                      = 0x48D685
+XNetStartup                                          = 0x48DACF
+XNetUnregisterKey                                    = 0x48D690
+XNetXnAddrToInAddr                                   = 0x48D69B
+XOnlineCleanup                                       = 0
+XOnlineStartup                                       = 0x4A0A8E
+D3DDevice_Reset                                      = 0x538D50  # by hand: same code as Fable 0x84E7B0
+D3DDevice_RunPushBuffer                              = 0x53AE30  # by hand: same code as Fable 0x855900; stdcall (push buffer, fixup), ret 8
+D3DDevice_DrawIndexedVerticesUP                      = 0x53A7B0  # by hand: stdcall (prim, count, indices, vertices, stride), 0x417FC, ret 0x14
+D3D_SetTileHardwareSet                               = 0x54085F  # by hand: polls NV2A registers; index eax, 7 stack arguments, ret 0x1C
+D3D_SetTileHardware                                  = 0x540A4C  # by hand: polls NV2A registers; device eax, 1 stack argument, ret 4
+D3D_FlushWriteCombine                                = 0x53C630  # by hand: waits for [miniport + 0x100410] bit 16; no arguments
+D3D_SetDirtyState                                    = 0x543170  # by hand: pushes the lazy states of D3D_DirtyFlags; no arguments, plain ret
+D3D_SetVertexInputs                                  = 0x543200  # by hand: stdcall (device, base vertex), pushes 0x1760/0x1720 from the streams unless flag 0x40000000; ret 8
+D3DDevice_SetRenderTargetFast                        = 0x5390C0  # by hand: target on the stack, depth ebx, pushes only 0x210/0x214, keeps the viewport; ret 4
+IDirectSoundBuffer_SetEG                             = 0x4C5074  # by hand: .XTLID 0xB0067
+IDirectSoundBuffer_SetLFO                            = 0x4C5058  # by hand: .XTLID 0xB006D
+IDirectSoundBuffer_SetPitch                          = 0x4C503C  # by hand: .XTLID 0xB0076; 0x4C3D2C stores the pitch
+IDirectSoundBuffer_GetVoiceProperties                = 0x4C519C  # by hand: .XTLID 0xB0055; fills 0x5C bytes from the voice registers
+IDirectSoundBuffer_Use3DVoiceData                    = 0x4C51B8  # by hand: 0x4C3DFE copies the voice data by its flags; called at 0x54F153
+IDirectSoundBuffer_SetVoiceFlag24                    = 0x4C51D4  # by hand: 0x4C3F2F sets or clears bit 24 of the voice flags; name unknown; called at 0x54E2CB
+CDirectSoundStream_SetLFO                            = 0x4C4D09  # by hand: .XTLID 0xB0092, 0x4C51FA jumps to it
+CDirectSoundStream_SetPitch                          = 0x4C4C65  # by hand: .XTLID 0xB0099, 0x4C51F5 jumps to it
+CDirectSoundStream_GetVoiceProperties                = 0x4C4EA3  # by hand: .XTLID 0xB0081, 0x4C5230 jumps to it
+CDirectSoundStream_Use3DVoiceData                    = 0x4C4EF5  # by hand: 0x4C5235 jumps to it; called at 0x54F15E
+CDirectSoundStream_SetVoiceFlag24                    = 0x4C4F47  # by hand: 0x4C523A jumps to it; called at 0x54E28B
+CDirectSoundStream_SetOutputBuffer                   = 0x4C5907  # by hand: .XTLID 0xB0098, 0x4C5A03 jumps to it
+IDirectSound_CreateSoundStream                       = 0x4C67B9  # by hand: .XTLID 0xB003B; stdcall (this, desc, out, outer), called at 0x54E10D
+
+[data]
+D3D_DeferredTextureState    = 0x547330  # by hand: TexCoordIndex is [stage * 128 + 0x5473A0]
+D3D_Device                  = 0x547540
+D3D_DirtyFlags              = 0x5499F0  # by hand: SelectVertexShader 0x536231 stores it
+D3D_IndexData               = 0x54A898  # by hand: SetIndices stores [ib + 4]
+D3D_pDevice                 = 0x5499E8
+D3D_RenderState             = 0x5499F8  # by hand: ZEnable is [0x549C34] (0x1050C4 pushes 0x4030C with it)
+D3D_SimpleRenderStateEncode = 0x5B1108  # by hand: the table is identical to Fable 0x903B40
+D3D_Streams                 = 0x547158  # by hand: SetStreamSource 0x535F5D: stride +0, buffer +8, 12 bytes each
+DSound_StreamVtable         = 0x586038
+DSound_StreamVtable2        = 0x586028
+XPP_GamepadType             = 0x558454
+XPP_MemoryUnitType          = 0x5583D8
+D3D_FvfShader               = 0x547040  # by hand: the device init 0x53EDE1 stores it at +0x794
+D3D_StaticVertexShader      = 0x547218  # by hand: object the input functions 0x536D90 and 0x5361B0 copy their attributes into
+
+# argument locations in API order for functions a link time code generated library compiled with another
+# convention: a register (eax ebx ecx edx esi edi ebp) or "stack" for the next stack slot, which the callee pops
+[abi]
+# by hand 2026-12-27 from the disassembly; API order as the runtime's HLE declares it
+CDevice_KickOff = ["edx"]
+D3DDevice_DeleteVertexShader = ["eax"]
+D3DDevice_DrawVertices = ["stack", "ecx", "eax"]
+D3DDevice_GetVertexShaderFunction = ["edx", "eax", "ecx"]
+D3DDevice_Reset = ["ebx"]
+D3DDevice_SelectVertexShader = ["eax", "ebx"]
+D3DDevice_SetIndices = ["ebx", "stack"]
+D3DDevice_SetPixelShader = ["eax"]
+D3DDevice_SetPixelShaderConstant = ["ecx", "stack", "eax"]
+D3DDevice_SetRenderTargetFast = ["stack", "ebx"]
+D3DDevice_SetShaderConstantMode = ["eax"]
+D3DDevice_SetStreamSource = ["eax", "ebx", "stack"]
+D3DDevice_SetTexture = ["eax", "stack"]
+D3DDevice_SetTextureState_BorderColor = ["eax", "ebx"]
+D3DDevice_SetTextureState_BumpEnv = ["eax", "stack", "stack"]
+D3DDevice_SetTextureState_ColorKeyColor = ["eax", "ebx"]
+D3DDevice_SetTextureState_TexCoordIndex = ["esi", "stack"]
+D3DDevice_SetTransform = ["eax", "edx"]
+D3DDevice_Swap = ["eax"]
+D3DResource_IsBusy = ["ecx"]
+D3D_InternalRelease = ["esi"]
+D3D_MakeRequestedSpace = ["stack", "eax"]
+D3D_SetTileHardware = ["eax", "stack"]
+Direct3D_CreateDevice = ["edx", "ebx", "esi", "eax", "stack", "ecx"]  # flags eax (0x53D8E2), parameters [esp+4], device out ecx (0x53D949); the first three were optimised away, their registers are fillers the host ignores
+
+# by hand 2026-12-27: "Switch Settings" (menu.cpp): the options page of the main menu, part of 0x1FA7D0
+[[hook]]
+at = 0x1FAE40
+call = "PortOptionsPage"
+on_true = 0x1FAE61
+
+# by hand 2026-12-27: the write combined view 0xF0000000 does not exist on the Switch (tools/analysis/wcsearch.py)
+[[hook]]
+at = 0x53FF9C
+call = "PortFoldWriteCombinedEcx"
+after = true
+
+[[hook]]
+at = 0x1F09F1
+call = "PortFoldWriteCombinedEax"
+after = true
+
+# by hand 2026-12-27: inlined D3D_FlushWriteCombine in the push buffer fixups 0x3F2C00: polls a GPU register for ever
+[[hook]]
+at = 0x3F2CB0
+call = "PortAlways"
+on_true = 0x3F2D58
+
+[[hook]]
+at = 0x3F2D34
+call = "PortAlways"
+on_true = 0x3F2D58
+
+# by hand 2026-12-27: the loading screen draws into the shown buffer and never swaps; without a wait here its loop
+# starved the loaders and hung
+[[hook]]
+at = 0x2AD449
+call = "PortShowLoadingScreen"
+
+# by hand 2026-12-27: about 20 places drop a shader's reference inline (0x3EC519) and give it to the title's free
+# 0x2AF670, whose heaps do not know the host's objects; those go back to the host, the jump is to the ret
+[[hook]]
+at = 0x2AF670
+call = "PortFreeHostObject"
+on_true = 0x2AF6E3
+
+# by hand 2026-12-27: XACT reads the sound chip's 48 kHz sample counter 0xFE80200C (0x5548CE divides by 48000); first
+# test on the console crashed at the first one. The host's clock stands in and the read is jumped over.
+[[hook]]
+at = 0x55486F
+call = "PortSoundClockEax"
+on_true = 0x554874
+
+[[hook]]
+at = 0x55FC4B
+call = "PortSoundClockEbx"
+on_true = 0x55FC51
+
+# by hand 2026-12-27: the virtual function table at 0x597F20 points here (tools/analysis/vtables.py)
+[[function]]
+at = 0x1D4250
+
+[[function]]
+at = 0x1D4C30
