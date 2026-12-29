@@ -2,6 +2,11 @@
 
 <p align="center"><img src="hero.png" alt="Conker NX" width="600"></p>
 
+<p align="center">
+  <a href="images/preview.mp4"><img src="images/preview.gif" alt="Ending sequence running on a Switch" width="640"></a><br>
+  <sub>Ending sequence (spoiler), recorded on a Switch at 960p and 30 fps. Click for the full clip with sound (30 s).</sub>
+</p>
+
 An unofficial port of the original Xbox game **Conker: Live & Reloaded** to the Nintendo Switch, as a homebrew
 application (`.nro`). It is not an emulator: the game's x86 code is translated to C++ ahead of time and compiled for
 the Switch, and the Xbox kernel, Direct3D 8 and DirectSound are replaced by native code.
