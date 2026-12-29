@@ -1,4 +1,4 @@
-# conkerlnr-nx
+# conkerlr-nx
 
 <p align="center"><img src="hero.png" alt="Conker NX" width="600"></p>
 
