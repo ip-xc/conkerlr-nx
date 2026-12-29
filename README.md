@@ -3,8 +3,8 @@
 <p align="center"><img src="hero.png" alt="Conker NX" width="600"></p>
 
 <p align="center">
-  <a href="images/preview.mp4"><img src="images/preview.gif" alt="Ending sequence running on a Switch" width="640"></a><br>
-  <sub>Ending sequence (spoiler), recorded on a Switch at 960p and 30 fps. Click for the full clip with sound (30 s).</sub>
+  <a href="https://github.com/ip-xc/conkerlr-nx/raw/main/images/preview.mp4"><img src="images/preview.gif" alt="Ending sequence running on a Switch" width="640"></a><br>
+  <sub>Ending sequence (spoiler), recorded on a Switch at 960p and 30 fps. Click to download the full clip with sound (30 s, 9 MB).</sub>
 </p>
 
 An unofficial port of the original Xbox game **Conker: Live & Reloaded** to the Nintendo Switch, as a homebrew
