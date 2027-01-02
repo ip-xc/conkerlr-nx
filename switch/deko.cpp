@@ -113,6 +113,31 @@ O vs(uint id : SV_VertexID) {
 float psmain(O i) : SV_Depth { return img.SampleLevel(ps, i.uv, 0); }
 )";
 
+// the console's D24S8 word as the colour its texture formats make of it. In memory: stencil, then depth from its low byte
+// to its high one (b.x to b.w). One entry per format, as DecodeTexel of gpu/texture.cpp
+const char* kDepthColourHlsl = R"(
+Texture2D<float> img : register(t0);
+Texture2D<uint2> sten : register(t1);
+SamplerState ps : register(s1);
+struct O { float4 p : SV_Position; float2 uv : TEXCOORD0; };
+O vs(uint id : SV_VertexID) {
+    O o;
+    o.uv = float2((id << 1) & 2, id & 2);
+    o.p = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);
+    return o;
+}
+float4 bytes(O i) {
+    uint z = (uint)round(saturate(img.SampleLevel(ps, i.uv, 0)) * 16777215.0);
+    uint s = sten.Load(int3(int2(i.p.xy), 0)).x;
+    return float4(s & 255, z & 255, (z >> 8) & 255, (z >> 16) & 255) / 255.0;
+}
+float4 ps12(O i) : SV_Target { float4 b = bytes(i); return b.zyxw; }
+float4 ps1E(O i) : SV_Target { float4 b = bytes(i); return float4(b.zyx, 1); }
+float4 ps3F(O i) : SV_Target { float4 b = bytes(i); return b.xyzw; }
+float4 ps40(O i) : SV_Target { float4 b = bytes(i); return b.yzwx; }
+float4 ps41(O i) : SV_Target { float4 b = bytes(i); return b.wzyx; }
+)";
+
 // the FPS counter (fps_counter in the settings, or + and - held together for 3 s): a line of up to 32 characters in a
 // 5x7 pixel font, and below it the times of the last 128 frames as bars, over a translucent box (box: its size,
 // the characters, how many of them are red at the start). Each character's 35
@@ -314,6 +339,7 @@ struct Image {
     uint32_t w = 1, h = 1, d = 1, layers = 1, levels = 1;
     bool depth = false, stencil = false;
     uint32_t desc = 0;  // its slot in the image descriptor table (sampled: every level), 0 = none
+    uint32_t sdesc = 0;  // conkerlnr: the same for the stencil of a depth image, read as integers
     // hazard tracking against the backend's barrier epoch: last written (by a draw, or by a copy or upload) and last
     // sampled; equal to the current epoch means since the last barrier
     uint64_t drawn = 0, copied = 0, sampled = 0;
@@ -507,6 +533,7 @@ private:
               const BlitOptions& o);
     Image* Feedback(Target& t);
     bool DepthCopy(const State& s);
+    Image* DepthColour(Target& t, uint32_t format);
     bool Shrink(Image& src, uint32_t w, uint32_t h, Image& down, uint32_t taps = 1);
     Image* CopySource(Target& t, Image& down);
     // FABLE: the image read-backs shrink into, kept: a new one each time lies in memory textures just left, and Eden
@@ -606,6 +633,7 @@ private:
     };
     StageMemo stage_memo_[4];
     bool stage_uncached_ = false;  // the bind read a palette or a feedback copy: not remembered
+    bool depth_read_ = false;      // this draw reads the depth buffer as a colour texture
     uint64_t bind_gen_ = 1;        // bumped when an image is made or retired
     struct SamplerMemo {
         bool valid = false;
@@ -852,6 +880,12 @@ bool DekoBackend::CreateImage(Image& im, DkImageFormat fmt, uint32_t w, uint32_t
     if (!im.mem) return false;
     dkImageInitialize(&im.image, &layout, im.mem.block, im.mem.offset);
     im.desc = NewDescriptor(im);
+    if (im.depth) {
+        DkImageView v;
+        View(im, v);
+        v.dsSource = DkDsSource_Stencil;
+        im.sdesc = NewDescriptor(v);
+    }
     return true;
 }
 
@@ -1007,6 +1041,7 @@ void DekoBackend::Retire(Image& im) {
     if (rend_color_ == &im || rend_depth_ == &im) rendering_ = false, rend_color_ = rend_depth_ = nullptr;
     core_.ReleaseImageLater(im.mem);
     if (im.desc) retired_desc_[work_ % kSlots].push_back(im.desc);
+    if (im.sdesc) retired_desc_[work_ % kSlots].push_back(im.sdesc);
     im = {};
 }
 
@@ -1547,6 +1582,48 @@ bool DekoBackend::DepthCopy(const State& s) {
     return true;
 }
 
+// conkerlnr: the title reads its depth buffer as an ordinary colour texture (linear, 32 bits) to choose what its depth of
+// field blurs. The renderer keeps depth in an image of its own and the memory behind it is never written, so every pixel had
+// the same distance and the whole picture was blurred at once
+Image* DekoBackend::DepthColour(Target& t, uint32_t format) {
+    const char* entry = format == 0x12 ? "ps12" : format == 0x1E ? "ps1E" : format == 0x3F ? "ps3F" : format == 0x40 ? "ps40"
+                      : format == 0x41 ? "ps41" : nullptr;
+    if (!entry) return nullptr;
+    if (!t.fb && !CreateImage(t.fb, kBgra, t.w, t.h, 1, 1, 1, true)) return nullptr;
+    uint64_t hv, hp;
+    const DkShader* vs = Module(kDepthColourHlsl, "vs", vkshader::Stage::Vertex, hv);
+    const DkShader* ps = Module(kDepthColourHlsl, entry, vkshader::Stage::Pixel, hp);
+    if (!vs || !ps) return nullptr;
+    BeginRender(&t.fb, nullptr);
+    Sample(t.img);
+    Barrier();
+    DkCmdBuf cmd = Cb();
+    const DkShader* pair[] = {vs, ps};
+    dkCmdBufBindShaders(cmd, DkStageFlag_GraphicsMask, pair, 2);
+    const DkResHandle tex[2] = {dkMakeTextureHandle(t.img.desc, point_), dkMakeTextureHandle(t.img.sdesc, point_)};
+    dkCmdBufBindTextures(cmd, DkStage_Fragment, 0, tex, 2);
+    DkRasterizerState rs;
+    dkRasterizerStateDefaults(&rs);
+    rs.cullMode = DkFace_None;
+    dkCmdBufBindRasterizerState(cmd, &rs);
+    DkDepthStencilState ds;
+    dkDepthStencilStateDefaults(&ds);
+    ds.depthTestEnable = ds.depthWriteEnable = false;
+    dkCmdBufBindDepthStencilState(cmd, &ds);
+    DkColorState cs;
+    dkColorStateDefaults(&cs);
+    dkCmdBufBindColorState(cmd, &cs);
+    DkColorWriteState cw;
+    dkColorWriteStateDefaults(&cw);
+    dkCmdBufBindColorWriteState(cmd, &cw);
+    dkCmdBufBindVtxAttribState(cmd, nullptr, 0);
+    dkCmdBufBindVtxBufferState(cmd, nullptr, 0);
+    SetViewport(0, 0, float(t.w), float(t.h));
+    SetScissor(0, 0, int32_t(t.w), int32_t(t.h));
+    dkCmdBufDraw(cmd, DkPrimitive_Triangles, 3, 1, 0, 0);
+    return &t.fb;
+}
+
 bool DekoBackend::Shrink(Image& src, uint32_t w, uint32_t h, Image& down, uint32_t taps) {
     if (!down || down.w != w || down.h != h) {
         Retire(down);
@@ -1813,6 +1890,21 @@ uint32_t DekoBackend::BindTexture(const State& s, int stage, DrawTextures& stage
     auto tit = targets_.find(TargetMapKey(d.data, fi.depth));
     if (tit != targets_.end() && !d.cube && d.depth == 1 && !fi.compressed)
         return BindTargetTexture(s, stage, d, tit->second, true, stages);
+    // conkerlnr: the depth buffer under a colour format
+    if (!fi.depth && d.linear && !d.cube && d.depth == 1 && !fi.compressed && fi.host == Host::BGRA8) {
+        auto dit = targets_.find(TargetMapKey(d.data, true));
+        if (dit != targets_.end() && dit->second.gw == d.width && dit->second.gh == d.height) {
+            stage_uncached_ = true;
+            if (!StageRead(s, stage)) return 0;
+            LOG_FIRST(4, "deko3d: depth %08X read as colour, format %02X, stage %d, %ux%u", d.data, d.format, stage, d.width, d.height);
+            Image* im = DepthColour(dit->second, d.format);
+            if (!im) return 0;
+            depth_read_ = true;
+            stages.rt[stage] = true;
+            stage_img_[stage] = im;
+            return im->desc;
+        }
+    }
     return BindGuestTexture(s, stage, d, fi, stages);
 }
 
@@ -2135,6 +2227,43 @@ void UvDiag(const State& s, const Assembled& a, bool prog, bool clamp, const Tar
             LOGR("uvprog %08X c%d = %g %g %g %g", uint32_t(vh), c, s.vsc[size_t(c)][0], s.vsc[size_t(c)][1], s.vsc[size_t(c)][2], s.vsc[size_t(c)][3]);
 }
 
+// conkerlnr DIAG: with a file randdiag beside the NRO, the pixel shader, constants and states of each kind of draw that reads
+// depth as colour (depth_read_, set by BindTexture)
+void DepthReadDiag(const State& s, const PixelKey& pk, uint64_t pkey, uint64_t vh, uint32_t verts, const Target* rt) {
+    static const bool want = [] {
+        FILE* f = std::fopen((app::ExeDir() / "randdiag").string().c_str(), "rb");
+        if (f) std::fclose(f);
+        return f != nullptr;
+    }();
+    static std::unordered_set<uint64_t> seen;
+    if (!want || seen.size() >= 12 || !seen.insert(pkey).second) return;
+    LOGR("depthps == ps %08X vs %08X n %u to %ux%u blend %u %X/%X op %X fog %u", uint32_t(pkey), uint32_t(vh), verts, rt ? rt->gw : 0,
+         rt ? rt->gh : 0, SimpleState(s, 0x0304), SimpleState(s, 0x0344), SimpleState(s, 0x0348), SimpleState(s, 0x0350), s.rs[kRsFogEnable]);
+    for (int i = 0; i < 4; i++) {
+        TextureDesc d;
+        if (!s.textures[size_t(i)] || !Describe(s.textures[size_t(i)], d)) continue;
+        const auto& t = s.tss[size_t(i)];
+        LOGR("depthps t%d %08X format %02X %ux%u read %d flt %u/%u alphakill %u colorkey %u", i, d.data, d.format, d.width, d.height,
+             int(StageRead(s, i)), t[kTssMinFilter], t[kTssMagFilter], t[kTssAlphaKill], t[kTssAddressU]);
+    }
+    if (s.ps) {
+        std::string line;
+        char b[12];
+        for (int i = 0; i < 57; i++) std::snprintf(b, sizeof(b), " %08X", s.ps->def[i]), line += b;
+        LOGR("depthps def%s", line.c_str());
+    }
+    std::string h = PixelHlsl(pk);
+    size_t at = h.find("main(");
+    for (at = at == std::string::npos ? 0 : at; at < h.size();) {
+        size_t end = std::min(h.find('\n', at), h.size());
+        LOGR("depthps %s", h.substr(at, end - at).c_str());
+        at = end + 1;
+    }
+    for (int i = 0; i < 8; i++)
+        LOGR("depthps c%d %08X %08X", i, SimpleState(s, kMPsConstant0 + i * 4), SimpleState(s, kMPsConstant1 + i * 4));
+    LOGR("depthps final %08X %08X", SimpleState(s, kMPsFinalConstant0), SimpleState(s, kMPsFinalConstant1));
+}
+
 void DekoBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t count, const uint8_t* indices) {
     TimeDraw();
     DK_GATE();
@@ -2171,6 +2300,7 @@ void DekoBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t c
     EnsureVertexShader(s, a, sh);
     phase(kPhShaders);
     DrawTextures stages;
+    depth_read_ = false;
     if (!BindStageTextures(s, stages) || !draw_rt_ && !draw_ds_) return reject("textures");
     phase(kPhTextures);
     PixelKey pk = MakePixelKey(s, stages.info);
@@ -2178,6 +2308,7 @@ void DekoBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t c
     EnsurePixelShader(pk, sh);
     if (!sh.vs || !sh.ps) return reject(sh.vs ? "pixel shader" : "vertex shader");
     phase(kPhShaders);
+    if (depth_read_) DepthReadDiag(s, pk, sh.pkey, s.vs ? s.vs->hash : 0, a.vertex_count, draw_rt_);
 
     GuestExtent size;
     SurfaceSize(draw_rt_ ? s.rt : s.zs, size.w, size.h);

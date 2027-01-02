@@ -28,6 +28,8 @@ Work in progress. The single player game starts and is playable in its first are
 | "Switch Settings" inside the game's own menus | works |
 | 480p, 720p, 960p; 30 fps or unlocked | works |
 | Frame Generation (30 to 60) | works in the garden |
+| Depth of field and glow around lights and lettering | works since v0.2 |
+| Uncensored text and voices (separate patch) | text works, voices not checked yet; see [Uncensored](#uncensored-text-and-voices-optional) |
 | Everything in between, long sessions | not tested yet |
 | Multiplayer | not tested |
 | Xbox Live | does not work |
@@ -136,6 +138,31 @@ sdmc:/switch/conkerlnr/
   is switched on, its shaders take about 9 s to build. Neither the DLL nor anything made from it is part of this
   repository, and it must not be added.
 
+## Uncensored text and voices (optional)
+
+The Xbox version hides swear words behind symbols and a bleep. The
+[Decensor patch](https://github.com/nastys/conker-live-and-reloaded-decensor) by nastys restores many of them, and it works with
+this port without a new NRO, because it only replaces data files. It is made from files of the game, so it is **not part of this
+repository or its releases**: get it from nastys' [releases](https://github.com/nastys/conker-live-and-reloaded-decensor/releases)
+(tested with 0.37).
+
+1. Close the game and keep a copy of the original files: `dvddata/aid/text/` and, from `dvddata/Audio/`, `cut_general.xwb`,
+   `cut_spooky.xwb`, `cut_ugabuga.xwb`, `cut_windy.xwb` and `m_sloprano_lp.xwb`.
+2. Copy the patch's `dvddata` folder over `sdmc:/switch/conkerlnr/game/dvddata` and replace the files.
+3. The game keeps copies of some sounds. If `sdmc:/switch/conkerlnr/hdd/Z/Audio/m_sloprano_lp.xwb` exists, replace it with the
+   patch's file of the same name. This stands in for the patch's note about the Xbox's `X:` partition, which stayed empty here.
+
+To undo it, put the original files back in all of these places.
+
+| What | State with 0.37 |
+|---|---|
+| Text in English, French, Italian and Spanish | uncensored; seen in the game in English. German is not included |
+| Voices in Windy, Spooky, Uga Buga and `cut_general` | replaced by the patch, no bleep left in the files; not yet checked by ear in this port |
+| The Great Mighty Poo song | replaced by the patch; not yet checked in this port |
+| First area, Barn Boys, Bats Tower, Heist, It's War, some short lines | **still bleeped**: the patch has no voices for them yet |
+
+So a line can be uncensored on screen and still bleep, like the gargoyle's in the first area.
+
 ## Controls
 
 By position, as on an Xbox controller:
@@ -188,7 +215,8 @@ Main menu or pause menu, Options, **Switch Settings**:
 
 - Stutter when an effect is seen for the first time (shader compilation).
 - "Stretched" shows the 4:3 picture over the whole screen, so everything looks wider.
-- The strength of glow and blur has not been compared with an Xbox. At the edges of blurred pictures the port deliberately
+- The round wipe that opens a level has a white area around it instead of a black one.
+- The strength of glow and depth of field has not been compared with an Xbox. At the edges of blurred pictures the port deliberately
   repeats the outermost pixels instead of using the border colour the game leaves set.
 
 ## Debugging
@@ -196,7 +224,7 @@ Main menu or pause menu, Options, **Switch Settings**:
 - `logs/conkerlnr.log`: a `perf:` line every 10 s with frame times, GPU time and draw calls.
 - `logs/hang.txt`: the state of all threads if no picture appears for 8 s.
 - Empty files beside the NRO switch on extra log output: `gpudiag` (most expensive draws), `uvdiag` (texture coordinates),
-  `randdiag` (texture borders). Delete them afterwards.
+  `randdiag` (texture borders, draws that read the depth buffer). Delete them afterwards.
 
 ## Repository layout
 
@@ -224,6 +252,8 @@ Main menu or pause menu, Options, **Switch Settings**:
 - [deko3d](https://github.com/devkitPro/deko3d) and [uam](https://github.com/devkitPro/uam) by fincs,
   [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/).
 - glslang, SPIRV-Cross and Vulkan-Headers (Khronos Group), Zydis, toml++, Dear ImGui, SDL, zstd, expat, zlib.
+- [Decensor patch](https://github.com/nastys/conker-live-and-reloaded-decensor) by nastys: uncensored text and voices, not included
+  here.
 
 ## License
 

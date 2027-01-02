@@ -29,6 +29,11 @@ Glsl FromSpirv(const std::vector<uint32_t>& spirv) {
         glsl.set_common_options(opt);
 
         // the HLSL's separate textures and samplers (t_i with s_i) as one combined sampler at the texture's slot
+        // a texture only read with Load (the stencil in deko.cpp's kDepthColourHlsl) has no sampler of its own
+        if (uint32_t dummy = glsl.build_dummy_sampler_for_combined_images()) {
+            glsl.set_decoration(dummy, spv::DecorationDescriptorSet, 0);
+            glsl.set_decoration(dummy, spv::DecorationBinding, 0);
+        }
         glsl.build_combined_image_samplers();
         for (const spirv_cross::CombinedImageSampler& c : glsl.get_combined_image_samplers()) {
             uint32_t binding = glsl.get_decoration(c.image_id, spv::DecorationBinding);
